@@ -8,6 +8,8 @@ public class NovelInterestBranchModel : AbstractNovelGraphNodeModel
     [SerializeField] protected AbstractNovelGraphNodeModel atOrAboveModel = default;
     [SerializeField] protected AbstractNovelGraphNodeModel belowModel = default;
 
+    public int Threshold => threshold;
+
     public AbstractNovelGraphNodeModel Resolve(int interest)
         => interest >= threshold ? atOrAboveModel : belowModel;
 

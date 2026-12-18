@@ -33,6 +33,21 @@ public class NovelController : MonoBehaviour
         model.Init();
     }
 
+    protected virtual void OnEnable()
+    {
+        firstChoiceButton.onClick.AddListener(OnFirstChoiceClicked);
+        secondChoiceButton.onClick.AddListener(OnSecondChoiceClicked);
+        thirdChoiceButton.onClick.AddListener(OnThirdChoiceClicked);
+    }
+
+    // Remove only our own listeners: other components (click sounds) share these buttons.
+    protected virtual void OnDisable()
+    {
+        firstChoiceButton.onClick.RemoveListener(OnFirstChoiceClicked);
+        secondChoiceButton.onClick.RemoveListener(OnSecondChoiceClicked);
+        thirdChoiceButton.onClick.RemoveListener(OnThirdChoiceClicked);
+    }
+
     protected virtual void Start()
     {
         if (startTransition != null)
@@ -73,28 +88,12 @@ public class NovelController : MonoBehaviour
 
                 if (tempItemModel is NovelItemChoiceableModel choiceableModel)
                 {
-                    firstChoiceButton.onClick.RemoveAllListeners();
-                    secondChoiceButton.onClick.RemoveAllListeners();
-                    thirdChoiceButton.onClick.RemoveAllListeners();
-
-                    firstChoiceButton.onClick.AddListener(choiceableModel.FirstChoiceSelect);
-                    firstChoiceButton.onClick.AddListener(UpdateByChoice);
-
-                    secondChoiceButton.onClick.AddListener(choiceableModel.SecondChoiceSelect);
-                    secondChoiceButton.onClick.AddListener(UpdateByChoice);
-
-                    thirdChoiceButton.onClick.AddListener(choiceableModel.ThirdChoiceSelect);
-                    thirdChoiceButton.onClick.AddListener(UpdateByChoice);
-
                     currentSpeachChoiceableModel = choiceableModel;
                     nextButton.gameObject.SetActive(false);
                 }
                 else
                 {
-                    firstChoiceButton.onClick.RemoveAllListeners();
-                    secondChoiceButton.onClick.RemoveAllListeners();
-                    thirdChoiceButton.onClick.RemoveAllListeners();
-
+                    currentSpeachChoiceableModel = null;
                     nextButton.gameObject.SetActive(true);
                     Switch(tempItemModel);
                 }
@@ -110,10 +109,7 @@ public class NovelController : MonoBehaviour
         isShowingTransition = true;
 
         nextButton.gameObject.SetActive(true);
-
-        firstChoiceButton.onClick.RemoveAllListeners();
-        secondChoiceButton.onClick.RemoveAllListeners();
-        thirdChoiceButton.onClick.RemoveAllListeners();
+        currentSpeachChoiceableModel = null;
 
         OnTransitionActivated(transitionModel);
     }
@@ -136,6 +132,30 @@ public class NovelController : MonoBehaviour
         StepNovelProgression();
     }
 
+    private void OnFirstChoiceClicked()
+    {
+        if (currentSpeachChoiceableModel == null) return;
+
+        currentSpeachChoiceableModel.FirstChoiceSelect();
+        UpdateByChoice();
+    }
+
+    private void OnSecondChoiceClicked()
+    {
+        if (currentSpeachChoiceableModel == null) return;
+
+        currentSpeachChoiceableModel.SecondChoiceSelect();
+        UpdateByChoice();
+    }
+
+    private void OnThirdChoiceClicked()
+    {
+        if (currentSpeachChoiceableModel == null) return;
+
+        currentSpeachChoiceableModel.ThirdChoiceSelect();
+        UpdateByChoice();
+    }
+
     protected virtual void UpdateByChoice()
     {
         AbstractNovelGraphNodeModel chosenModel = currentSpeachChoiceableModel.TryGetProgressModel(default);
@@ -144,7 +164,7 @@ public class NovelController : MonoBehaviour
 
         if (chosenModel == null)
         {
-            Debug.LogWarning($"Choice on '{currentSpeachChoiceableModel.name}' has no target model assigned.");
+            Debug.LogError($"Choice on '{currentSpeachChoiceableModel.name}' has no target model assigned.");
             return;
         }
 

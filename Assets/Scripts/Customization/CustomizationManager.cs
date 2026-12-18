@@ -2,6 +2,7 @@ using Spine;
 using Spine.Unity;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CustomizationManager : MonoBehaviour
 {
@@ -30,9 +31,12 @@ public class CustomizationManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return; // Touch-only devices have no keyboard.
+
+        if (keyboard.leftArrowKey.wasPressedThisFrame)
             SetNextHead();
-        else if (Input.GetKeyDown(KeyCode.RightArrow))
+        else if (keyboard.rightArrowKey.wasPressedThisFrame)
             SetPreviousHead();
     }
 
