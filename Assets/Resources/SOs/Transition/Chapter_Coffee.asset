@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ab125573072bbf46bdd2de18862ab19, type: 3}
+  m_Name: Chapter_Coffee
+  m_EditorClassIdentifier: Novel.Runtime::NovelChapterTransitionModel
+  id: 2b145777b3664694dbd21c84989771d0
+  editorNodeColor: {r: 0.2941177, g: 0, b: 0.509804, a: 1}
+  chapterTitle: "\u0412\u0435\u0447\u0435\u0440 \u0432 \u043A\u043E\u0444\u0435\u0439\u043D\u0435"
+  startNovelModel: {fileID: 11400000, guid: b4116ddb824629d408824b8e397f7acc, type: 2}

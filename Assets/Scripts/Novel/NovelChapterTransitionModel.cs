@@ -9,6 +9,6 @@ public class NovelChapterTransitionModel : AbstractNovelGraphNodeModel
     [SerializeField] protected string chapterTitle = default;
     [SerializeField] protected AbstractNovelItemModel startNovelModel = default;
 
-    public override AbstractNovelGraphNodeModel TryGetProgressModel(AbstractNovelGraphNodeModel model)
-        => startNovelModel;
+    public override void Enter(INovelFlow flow)
+        => flow.ShowChapter(this);
 }

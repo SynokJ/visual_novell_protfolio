@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a512d355c4f36374aa8a32af8e7974e9, type: 3}
+  m_Name: Coffee_Final
+  m_EditorClassIdentifier: Novel.Runtime::NovelItemChoiceableModel
+  id: 64ab708fb58c8c046adf162d4fbb3ed1
+  editorNodeColor: {r: 1, g: 0, b: 0, a: 1}
+  nameText: "{name} (\u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0435):"
+  speachText: "\u201C\u041F\u043E\u0437\u0434\u043D\u043E. \u041F\u043E\u0440\u0430 \u0434\u043E\u043C\u043E\u0439.\u201D"
+  characterSprite: {fileID: 21300000, guid: ea7bf05d8b0dc3a4a9cbc2558c6630e3, type: 3}
+  backgroundSprite: {fileID: 21300000, guid: 0cc680a868568754c9348b6e67fbd022, type: 3}
+  characterAnimTrigger: fromLeft
+  choices:
+  - text: "\u0423\u0435\u0445\u0430\u0442\u044C \u0441 \u0422\u0438\u043C\u0443\u0440\u043E\u043C"
+    showIf:
+    - variable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+      comparison: 0
+      value: 0
+    effects:
+    - variable: {fileID: 11400000, guid: 428b5dae5461c024e9f5608208ee39c3, type: 2}
+      operation: 1
+      value: 2
+    target: {fileID: 11400000, guid: 9851c9e37b8cc3c42910be8b1252b9a2, type: 2}
+  - text: "\u041F\u0440\u043E\u0439\u0442\u0438\u0441\u044C \u0441 \u0410\u043A\u0442\u0430\u043D\u043E\u043C"
+    showIf:
+    - variable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+      comparison: 0
+      value: 1
+    effects:
+    - variable: {fileID: 11400000, guid: 07bd395aee101cf4db0a8d6689e5b13d, type: 2}
+      operation: 1
+      value: 2
+    target: {fileID: 11400000, guid: 83678d1f57c9ce9498066c0f552a9ed9, type: 2}
+  - text: "\u0414\u043E\u0436\u0434\u0430\u0442\u044C\u0441\u044F \u042D\u043B\u044C\u0434\u0430\u0440\u0430"
+    showIf:
+    - variable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+      comparison: 0
+      value: 2
+    effects:
+    - variable: {fileID: 11400000, guid: d1116e9a3e5b5224bb11d376f76a20bd, type: 2}
+      operation: 1
+      value: 2
+    target: {fileID: 11400000, guid: 40e63e8a1fab70144bf5b12dab3bf869, type: 2}
+  - text: "\u041F\u043E\u043C\u043E\u0447\u044C \u042D\u043C\u0438\u0440\u0443 \u0441\u043E\u0431\u0440\u0430\u0442\u044C \u043F\u0440\u043E\u0432\u043E\u0434\u0430"
+    showIf: []
+    effects:
+    - variable: {fileID: 11400000, guid: 451b9a40a56e60546805c807cab9eec8, type: 2}
+      operation: 1
+      value: 2
+    target: {fileID: 11400000, guid: 2702b2e191aea384f9c400149f79dcd4, type: 2}
+  - text: "\u041F\u043E\u0439\u0442\u0438 \u0434\u043E\u043C\u043E\u0439 \u043E\u0434\u043D\u043E\u0439"
+    showIf: []
+    effects: []
+    target: {fileID: 11400000, guid: 4dc2ecbb6d0c45843aa85b342b8729cf, type: 2}

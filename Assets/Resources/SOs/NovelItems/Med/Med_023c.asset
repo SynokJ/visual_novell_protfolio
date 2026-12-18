@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
+  m_Name: Med_023c
+  m_EditorClassIdentifier: Novel.Runtime::NovelItemSimpleModel
+  id: 851a50c6132bda94c8e62b04d02ac8b5
+  editorNodeColor: {r: 1, g: 1, b: 1, a: 1}
+  nameText: "\u0410\u043A\u0442\u0430\u043D:"
+  speachText: "\u201C\u041D\u0443 \u0432\u043E\u0442. \u041D\u0430\u043A\u043E\u043D\u0435\u0446-\u0442\u043E \u043A\u0442\u043E-\u0442\u043E \u043D\u0435 \u0433\u043E\u0432\u043E\u0440\u0438\u0442, \u0447\u0442\u043E \u044D\u0442\u043E \u043C\u0435\u043B\u043E\u0447\u0438.\u201D"
+  characterSprite: {fileID: 0}
+  backgroundSprite: {fileID: -3423043350003973055, guid: cc5d0e24eb685bc47b8cef0b21da3341, type: 3}
+  characterAnimTrigger: fromLeft
+  nextModel: {fileID: 11400000, guid: 94634fb51e225764e8840ab024639f95, type: 2}
+  chapterTransitionModel: {fileID: 0}
+  effects: []

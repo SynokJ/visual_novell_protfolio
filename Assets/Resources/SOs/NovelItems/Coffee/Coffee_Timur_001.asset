@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
+  m_Name: Coffee_Timur_001
+  m_EditorClassIdentifier: Novel.Runtime::NovelItemSimpleModel
+  id: 4deb3a378dc62f741a1f75658590c6b3
+  editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
+  nameText: ...
+  speachText: "\u041A\u0435\u043F\u043A\u0430, \u0431\u0430\u0440\u0441\u0435\u0442\u043A\u0430, \u0437\u0430\u043D\u044F\u0442\u044B\u0439 \u0447\u0443\u0436\u043E\u0439 \u0441\u0442\u043E\u043B\u0438\u043A."
+  characterSprite: {fileID: 0}
+  backgroundSprite: {fileID: -3423043350003973055, guid: cc5d0e24eb685bc47b8cef0b21da3341, type: 3}
+  characterAnimTrigger: fromLeft
+  nextModel: {fileID: 11400000, guid: 1810674d383566946a0416f86f838da3, type: 2}
+  chapterTransitionModel: {fileID: 0}
+  effects: []

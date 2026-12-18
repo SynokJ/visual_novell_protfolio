@@ -2,10 +2,13 @@ using Spine;
 using Spine.Unity;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CustomizationManager : MonoBehaviour
 {
     [SerializeField] private SkeletonAnimation skeletonAnimation;
+    [Tooltip("Off where arrow keys are needed for typing, such as the start screen.")]
+    [SerializeField] private bool keyboardControls = true;
 
     protected List<Skin.SkinEntry> headEntriesFront = new List<Skin.SkinEntry>();
     protected List<Skin.SkinEntry> headEntriesBack = new List<Skin.SkinEntry>();
@@ -25,14 +28,58 @@ public class CustomizationManager : MonoBehaviour
         InitSlotData(HAIR_SLOT_B, ref headEntriesBack);
         InitSlotData(BODY_SLOT, ref bodyEntries);
 
+        ReadWornAttachments();
         LoadSavedCustomization();
+    }
+
+    // Without this, the first save would record the first entry of each list instead of what is worn.
+    private void ReadWornAttachments()
+    {
+        currentHairFrontAttachmentId = IndexOfWorn(HAIR_SLOT_F, headEntriesFront);
+        currentHairBackAttachmentId = IndexOfWorn(HAIR_SLOT_B, headEntriesBack);
+        currentBodyAttachmentId = IndexOfWorn(BODY_SLOT, bodyEntries);
+    }
+
+    private int IndexOfWorn(string slotName, List<Skin.SkinEntry> entries)
+    {
+        var worn = skeletonAnimation.Skeleton.FindSlot(slotName)?.Attachment;
+        if (worn == null) return 0;
+
+        return Mathf.Max(0, entries.FindIndex(entry => entry.Name == worn.Name));
+    }
+
+    public void WearBody(string attachmentName)
+    {
+        if (PreviewBody(attachmentName))
+            SaveCurrentCustomization();
+    }
+
+    // Shows a look without making it the player's choice.
+    public bool PreviewBody(string attachmentName)
+    {
+        int index = bodyEntries.FindIndex(entry => entry.Name == attachmentName);
+
+        if (index < 0)
+        {
+            Debug.LogError($"[CustomizationManager] Body attachment not found: {attachmentName}", this);
+            return false;
+        }
+
+        currentBodyAttachmentId = index;
+        SetBody(attachmentName, BODY_SLOT);
+        return true;
     }
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        if (!keyboardControls) return;
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return; // Touch-only devices have no keyboard.
+
+        if (keyboard.leftArrowKey.wasPressedThisFrame)
             SetNextHead();
-        else if (Input.GetKeyDown(KeyCode.RightArrow))
+        else if (keyboard.rightArrowKey.wasPressedThisFrame)
             SetPreviousHead();
     }
 

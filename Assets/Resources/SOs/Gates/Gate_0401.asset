@@ -12,7 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1e7a3b9d2f4e6a8b0c1d2e3f405162, type: 3}
   m_Name: Gate_0401
   m_EditorClassIdentifier: Assembly-CSharp::NovelInterestBranchModel
+  id: bd4c334a49074175b2a3d1a5a7ec78a7
   editorNodeColor: {r: 0.22, g: 0.22, b: 0.22, a: 1}
-  threshold: 2
-  atOrAboveModel: {fileID: 11400000, guid: 4ab666a5a70743389363006440c3c271, type: 2}
-  belowModel: {fileID: 11400000, guid: b743d8ee0cf84567b97abac5056e0ae3, type: 2}
+  cases:
+  - conditions:
+    - variable: {fileID: 11400000, guid: 428b5dae5461c024e9f5608208ee39c3, type: 2}
+      comparison: 2
+      value: 2
+    target: {fileID: 11400000, guid: 4ab666a5a70743389363006440c3c271, type: 2}
+  fallbackModel: {fileID: 11400000, guid: b743d8ee0cf84567b97abac5056e0ae3, type: 2}

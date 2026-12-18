@@ -26,7 +26,7 @@ Visual novel built with Unity 6000.6.6f1, URP 2D, uGUI and Spine. The new Input 
 
 ### Runtime state
 
-TODO(human): decide where state that changes during play lives (interest score, picked choice, current node).
+Live values (variables, player name, current node) sit in the plain C# class `GameState`, owned by one controller. Only that controller changes it; other code reads it through `IReadOnlyGameState`. `VariableModel` assets only describe variables and never change during play.
 
 ## SOLID
 

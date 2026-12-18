@@ -7,10 +7,8 @@ using UnityEditor.Experimental.GraphView;
 
 public class NovelGraphView : GraphView
 {
-    private readonly Dictionary<string, NovelNodeView> nodeViews = new();
-    private readonly Dictionary<string, NovelTransitionNodeView> nodeTransitionViews = new();
-
-    private bool isLoadingGraph;
+    // Keyed by asset path: the models override Equals and GetHashCode, so they are unsafe as keys.
+    private readonly Dictionary<string, NovelBaseNodeView> nodeViews = new();
 
     public NovelGraphView()
     {
@@ -34,434 +32,112 @@ public class NovelGraphView : GraphView
 
     public void LoadExistingNovelItems()
     {
-        isLoadingGraph = true;
         graphViewChanged -= OnGraphViewChanged;
 
-        ClearGraphVisuals();
+        foreach (Edge edge in edges.ToList())
+            RemoveElement(edge);
+
+        foreach (Node node in nodes.ToList())
+            RemoveElement(node);
+
         nodeViews.Clear();
-        nodeTransitionViews.Clear();
 
-        List<AbstractNovelItemModel> items = LoadAllNovelItems();
-        List<NovelChapterTransitionModel> chapterTransitions = LoadAllNovelTransitions();
+        List<AbstractNovelGraphNodeModel> models = LoadAllModels();
 
-        for (int i = 0; i < items.Count; i++)
+        for (int i = 0; i < models.Count; i++)
         {
-            AbstractNovelItemModel item = items[i];
+            NovelBaseNodeView nodeView = CreateNodeView(models[i]);
 
-            NovelNodeView nodeView = new NovelNodeView(item);
+            if (nodeView == null)
+            {
+                Debug.LogError($"No node view for {models[i].GetType().Name}: {models[i].name}");
+                continue;
+            }
 
-            Rect savedPosition = GetSavedNodePosition(item, i);
-            nodeView.SetPosition(savedPosition);
-
+            nodeView.SetPosition(GetSavedPosition(models[i], i));
             AddElement(nodeView);
-
-            string path = AssetDatabase.GetAssetPath(item);
-            nodeViews[path] = nodeView;
-        }
-
-        for (int i = 0; i < chapterTransitions.Count; i++)
-        {
-            NovelChapterTransitionModel transition = chapterTransitions[i];
-
-            NovelTransitionNodeView nodeView = new NovelTransitionNodeView(transition);
-            Rect savedPosition = GetSavedNodeTransitionPosition(transition, i);
-            nodeView.SetPosition(savedPosition);
-
-            AddElement(nodeView);
-
-            string path = AssetDatabase.GetAssetPath(transition);
-            nodeTransitionViews[path] = nodeView;
+            nodeViews[AssetDatabase.GetAssetPath(models[i])] = nodeView;
         }
 
         GenerateLinks();
 
         graphViewChanged += OnGraphViewChanged;
-        isLoadingGraph = false;
-
-        Debug.Log("Graph refreshed safely.");
     }
 
-    private void ClearGraphVisuals()
+    private static List<AbstractNovelGraphNodeModel> LoadAllModels()
     {
-        foreach (Edge edge in edges.ToList())
-        {
-            edge.output?.Disconnect(edge);
-            edge.input?.Disconnect(edge);
-            RemoveElement(edge);
-        }
-
-        foreach (Node node in nodes.ToList())
-        {
-            RemoveElement(node);
-        }
-    }
-
-    private List<AbstractNovelItemModel> LoadAllNovelItems()
-    {
-        List<AbstractNovelItemModel> result = new();
-
-        string[] simpleGuids = AssetDatabase.FindAssets("t:NovelItemSimpleModel");
-        string[] choiceGuids = AssetDatabase.FindAssets("t:NovelItemChoiceableModel");
-
-        foreach (string guid in simpleGuids)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            NovelItemSimpleModel item = AssetDatabase.LoadAssetAtPath<NovelItemSimpleModel>(path);
-
-            if (item != null)
-                result.Add(item);
-        }
-
-        foreach (string guid in choiceGuids)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            NovelItemChoiceableModel item = AssetDatabase.LoadAssetAtPath<NovelItemChoiceableModel>(path);
-
-            if (item != null)
-                result.Add(item);
-        }
-
-        return result
-            .Where(x => x != null)
-            .OrderBy(x => AssetDatabase.GetAssetPath(x))
+        return TypeCache.GetTypesDerivedFrom<AbstractNovelGraphNodeModel>()
+            .Where(type => !type.IsAbstract)
+            .SelectMany(type => AssetDatabase.FindAssets($"t:{type.Name}"))
+            .Distinct()
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .OrderBy(path => path)
+            .Select(AssetDatabase.LoadAssetAtPath<AbstractNovelGraphNodeModel>)
+            .Where(model => model != null)
             .ToList();
     }
 
-    private List<NovelChapterTransitionModel> LoadAllNovelTransitions()
+    private static NovelBaseNodeView CreateNodeView(AbstractNovelGraphNodeModel model)
     {
-        List<NovelChapterTransitionModel> result = new();
-
-        string[] transitionGuids = AssetDatabase.FindAssets("t:NovelChapterTransitionModel");
-
-        foreach (string guid in transitionGuids)
+        return model switch
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            NovelChapterTransitionModel item = AssetDatabase.LoadAssetAtPath<NovelChapterTransitionModel>(path);
-
-            if (item != null)
-                result.Add(item);
-        }
-
-        return result
-            .Where(x => x != null)
-            .OrderBy(x => AssetDatabase.GetAssetPath(x))
-            .ToList();
+            AbstractNovelItemModel item => new NovelNodeView(item),
+            NovelChapterTransitionModel transition => new NovelTransitionNodeView(transition),
+            NovelConditionBranchModel branch => new NovelBranchNodeView(branch),
+            _ => null
+        };
     }
 
     private void GenerateLinks()
     {
-        foreach (NovelNodeView sourceNode in nodeViews.Values)
+        foreach (NovelBaseNodeView sourceNode in nodeViews.Values)
         {
-            AbstractNovelItemModel sourceModel = sourceNode.Model;
-
-            if (sourceModel is NovelItemSimpleModel)
+            foreach (Port outputPort in sourceNode.OutputPorts)
             {
-                CreateLinkFromSerializedField(sourceNode, "nextModel");
-                CreateTransitionLinkFromSerializedField(sourceNode, "chapterTransitionModel");
+                AbstractNovelGraphNodeModel target = GetReference(sourceNode.GraphModel, (string)outputPort.userData);
+
+                if (target == null)
+                    continue;
+
+                if (!nodeViews.TryGetValue(AssetDatabase.GetAssetPath(target), out NovelBaseNodeView targetNode))
+                {
+                    Debug.LogError($"Target node not found in graph: {sourceNode.GraphModel.name} -> {target.name}");
+                    continue;
+                }
+
+                AddElement(outputPort.ConnectTo(targetNode.InputPort));
             }
-            else if (sourceModel is NovelItemChoiceableModel)
-            {
-                CreateLinkFromSerializedField(sourceNode, "firstChoiceModel");
-                CreateLinkFromSerializedField(sourceNode, "secondChoiceModel");
-                CreateLinkFromSerializedField(sourceNode, "thirdChoiceModel");
-            }
         }
-
-        foreach (NovelTransitionNodeView sourceNode in nodeTransitionViews.Values)
-        {
-            CreateLinkFromSerializedField(sourceNode, "startNovelModel");
-        }
-    }
-
-    private void CreateTransitionLinkFromSerializedField(NovelNodeView sourceNode, string fieldName)
-    {
-        NovelChapterTransitionModel targetModel = GetTransitionReference(sourceNode.Model, fieldName);
-
-        if (targetModel == null)
-            return;
-
-        string targetPath = AssetDatabase.GetAssetPath(targetModel);
-
-        if (string.IsNullOrEmpty(targetPath))
-        {
-            Debug.LogWarning($"Transition target has no asset path: {targetModel.name}");
-            return;
-        }
-
-        if (!nodeTransitionViews.TryGetValue(targetPath, out NovelTransitionNodeView targetNode))
-        {
-            Debug.LogWarning($"Transition node not found in graph: {targetModel.name}");
-            return;
-        }
-
-        Port outputPort = sourceNode.GetOutputPort(fieldName);
-        Port inputPort = targetNode.InputPort;
-
-        if (outputPort == null || inputPort == null)
-        {
-            Debug.LogWarning($"Port missing for transition link: {sourceNode.Model.name}.{fieldName}");
-            return;
-        }
-
-        Edge edge = new Edge
-        {
-            output = outputPort,
-            input = inputPort
-        };
-
-        edge.output.Connect(edge);
-        edge.input.Connect(edge);
-
-        AddElement(edge);
-
-        Debug.Log($"DRAW TRANSITION LINK: {sourceNode.Model.name}.{fieldName} -> {targetModel.name}");
-    }
-
-    private void SetNodeTransitionReference(
-    AbstractNovelItemModel sourceModel,
-    string fieldName,
-    NovelChapterTransitionModel targetModel)
-    {
-        if (sourceModel == null)
-        {
-            Debug.LogError("Source model is null.");
-            return;
-        }
-
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-        {
-            Debug.LogError($"Field not found: {fieldName} on {sourceModel.name}");
-            return;
-        }
-
-        Undo.RecordObject(sourceModel, "Update Node Transition Link");
-
-        property.objectReferenceValue = targetModel;
-
-        serializedObject.ApplyModifiedProperties();
-
-        EditorUtility.SetDirty(sourceModel);
-        AssetDatabase.SaveAssets();
-
-        Debug.Log($"SAVED NODE -> TRANSITION LINK: {sourceModel.name}.{fieldName} -> {(targetModel != null ? targetModel.name : "null")}");
-    }
-
-    private NovelChapterTransitionModel GetTransitionReference(AbstractNovelItemModel sourceModel, string fieldName)
-    {
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-            return null;
-
-        return property.objectReferenceValue as NovelChapterTransitionModel;
-    }
-
-    private void CreateLinkFromSerializedField(NovelNodeView sourceNode, string fieldName)
-    {
-        AbstractNovelItemModel targetModel = GetModelReference(sourceNode.Model, fieldName);
-
-        if (targetModel == null)
-            return;
-
-        string targetPath = AssetDatabase.GetAssetPath(targetModel);
-
-        if (string.IsNullOrEmpty(targetPath))
-        {
-            Debug.LogWarning($"Target model has no asset path: {targetModel.name}");
-            return;
-        }
-
-        if (!nodeViews.TryGetValue(targetPath, out NovelNodeView targetNode))
-        {
-            Debug.LogWarning($"Target node not found in graph: {targetModel.name} at {targetPath}");
-            return;
-        }
-
-        Port outputPort = sourceNode.GetOutputPort(fieldName);
-        Port inputPort = targetNode.InputPort;
-
-        if (outputPort == null || inputPort == null)
-        {
-            Debug.LogWarning($"Port missing for link: {sourceNode.Model.name}.{fieldName}");
-            return;
-        }
-
-        Edge edge = new Edge
-        {
-            output = outputPort,
-            input = inputPort
-        };
-
-        edge.output.Connect(edge);
-        edge.input.Connect(edge);
-
-        AddElement(edge);
-
-        Debug.Log($"DRAW LINK: {sourceNode.Model.name}.{fieldName} -> {targetModel.name}");
-    }
-
-    private void CreateLinkFromSerializedField(NovelTransitionNodeView sourceNode, string fieldName)
-    {
-        AbstractNovelItemModel targetModel = GetTransitionTargetReference(sourceNode.Model, fieldName);
-
-        if (targetModel == null)
-            return;
-
-        string targetPath = AssetDatabase.GetAssetPath(targetModel);
-
-        if (string.IsNullOrEmpty(targetPath))
-        {
-            Debug.LogWarning($"Target model has no asset path: {targetModel.name}");
-            return;
-        }
-
-        if (!nodeViews.TryGetValue(targetPath, out NovelNodeView targetNode))
-        {
-            Debug.LogWarning($"Target node not found in graph: {targetModel.name} at {targetPath}");
-            return;
-        }
-
-        Port outputPort = sourceNode.GetOutputPort(fieldName);
-        Port inputPort = targetNode.InputPort;
-
-        if (outputPort == null || inputPort == null)
-        {
-            Debug.LogWarning($"Port missing for link: {sourceNode.Model.name}.{fieldName}");
-            return;
-        }
-
-        Edge edge = new Edge
-        {
-            output = outputPort,
-            input = inputPort
-        };
-
-        edge.output.Connect(edge);
-        edge.input.Connect(edge);
-
-        AddElement(edge);
-
-        Debug.Log($"DRAW LINK: {sourceNode.Model.name}.{fieldName} -> {targetModel.name}");
     }
 
     private GraphViewChange OnGraphViewChanged(GraphViewChange graphViewChange)
     {
-        if (isLoadingGraph)
-            return graphViewChange;
-
         if (graphViewChange.movedElements != null)
         {
-            foreach (GraphElement element in graphViewChange.movedElements)
-            {
-                if (element is NovelNodeView movedNode)
-                {
-                    SaveNodePosition(movedNode);
-                }
-                else if (element is NovelTransitionNodeView movedTransitionNode)
-                {
-                    SaveNodeTransitionPosition(movedTransitionNode);
-                }
-            }
+            foreach (NovelBaseNodeView movedNode in graphViewChange.movedElements.OfType<NovelBaseNodeView>())
+                SavePosition(movedNode);
         }
 
         if (graphViewChange.edgesToCreate != null)
         {
             foreach (Edge edge in graphViewChange.edgesToCreate)
             {
-                string fieldName = edge.output.userData as string;
-
-                if (string.IsNullOrEmpty(fieldName))
-                    continue;
-
-                if (edge.output?.node is NovelNodeView sourceNode &&
-                    edge.input?.node is NovelNodeView targetNode)
-                {
-                    SetModelReference(sourceNode.Model, fieldName, targetNode.Model);
-                }
-                else if (edge.output?.node is NovelTransitionNodeView transitionSourceNode &&
-                         edge.input?.node is NovelNodeView transitionTargetNode)
-                {
-                    SetTransitionModelReference(
-                        transitionSourceNode.Model,
-                        fieldName,
-                        transitionTargetNode.Model
-                    );
-                }
-                else if (edge.output?.node is NovelNodeView sourceNodeToTransition &&
-                         edge.input?.node is NovelTransitionNodeView transitionTargetNode2)
-                {
-                    SetNodeTransitionReference(
-                        sourceNodeToTransition.Model,
-                        fieldName,
-                        transitionTargetNode2.Model
-                    );
-                }
+                if (edge.output.node is NovelBaseNodeView source && edge.input.node is NovelBaseNodeView target)
+                    SetReference(source.GraphModel, (string)edge.output.userData, target.GraphModel);
             }
         }
 
         if (graphViewChange.elementsToRemove != null)
         {
-            foreach (GraphElement element in graphViewChange.elementsToRemove)
+            foreach (Edge edge in graphViewChange.elementsToRemove.OfType<Edge>())
             {
-                if (element is not Edge edge)
-                    continue;
-
-                string fieldName = edge.output?.userData as string;
-
-                if (string.IsNullOrEmpty(fieldName))
-                    continue;
-
-                // Novel Node -> Novel Node
-                if (edge.output?.node is NovelNodeView sourceNode &&
-                    edge.input?.node is NovelNodeView targetNode)
+                if (edge.output?.node is NovelBaseNodeView source && edge.input?.node is NovelBaseNodeView target)
                 {
-                    AbstractNovelItemModel currentTarget =
-                        GetModelReference(sourceNode.Model, fieldName);
+                    string fieldName = (string)edge.output.userData;
 
-                    if (currentTarget == targetNode.Model)
-                    {
-                        SetModelReference(sourceNode.Model, fieldName, null);
-                    }
-
-                    continue;
-                }
-
-                // Novel Node -> Transition Node
-                if (edge.output?.node is NovelNodeView sourceNodeToTransition &&
-                    edge.input?.node is NovelTransitionNodeView transitionTargetNode)
-                {
-                    NovelChapterTransitionModel currentTarget =
-                        GetTransitionReference(sourceNodeToTransition.Model, fieldName);
-
-                    if (currentTarget == transitionTargetNode.Model)
-                    {
-                        SetNodeTransitionReference(sourceNodeToTransition.Model, fieldName, null);
-                    }
-
-                    continue;
-                }
-
-                // Transition Node -> Novel Node
-                if (edge.output?.node is NovelTransitionNodeView transitionSourceNode &&
-                    edge.input?.node is NovelNodeView transitionToNovelTargetNode)
-                {
-                    AbstractNovelItemModel currentTarget =
-                        GetTransitionTargetReference(transitionSourceNode.Model, fieldName);
-
-                    if (currentTarget == transitionToNovelTargetNode.Model)
-                    {
-                        SetTransitionModelReference(transitionSourceNode.Model, fieldName, null);
-                    }
-
-                    continue;
+                    // Skip if the field was already re-pointed by a new edge.
+                    if (GetReference(source.GraphModel, fieldName) == target.GraphModel)
+                        SetReference(source.GraphModel, fieldName, null);
                 }
             }
         }
@@ -469,186 +145,75 @@ public class NovelGraphView : GraphView
         return graphViewChange;
     }
 
-    private void SaveNodeTransitionPosition(NovelTransitionNodeView nodeView)
+    private static AbstractNovelGraphNodeModel GetReference(AbstractNovelGraphNodeModel source, string fieldName)
     {
-        if (nodeView == null || nodeView.Model == null)
-            return;
+        SerializedProperty property = new SerializedObject(source).FindProperty(fieldName);
 
+        if (property == null)
+        {
+            Debug.LogError($"Field not found: {fieldName} on {source.name}");
+            return null;
+        }
+
+        return property.objectReferenceValue as AbstractNovelGraphNodeModel;
+    }
+
+    private static void SetReference(AbstractNovelGraphNodeModel source, string fieldName, AbstractNovelGraphNodeModel target)
+    {
+        SerializedObject serializedObject = new SerializedObject(source);
+        SerializedProperty property = serializedObject.FindProperty(fieldName);
+
+        if (property == null)
+        {
+            Debug.LogError($"Field not found: {fieldName} on {source.name}");
+            return;
+        }
+
+        property.objectReferenceValue = target;
+        serializedObject.ApplyModifiedProperties();
+        AssetDatabase.SaveAssetIfDirty(source);
+    }
+
+    // Transitions keep their own key prefix so layouts saved earlier are not lost.
+    private static string GetPositionKey(AbstractNovelGraphNodeModel model)
+    {
+        string prefix = model is NovelChapterTransitionModel
+            ? "NovelGraph_NodeTransitionPosition_"
+            : "NovelGraph_NodePosition_";
+
+        return prefix + AssetDatabase.GetAssetPath(model);
+    }
+
+    private static Rect GetSavedPosition(AbstractNovelGraphNodeModel model, int index)
+    {
+        string key = GetPositionKey(model);
+
+        if (EditorPrefs.HasKey(key + "_x") && EditorPrefs.HasKey(key + "_y"))
+            return new Rect(EditorPrefs.GetFloat(key + "_x"), EditorPrefs.GetFloat(key + "_y"), 280, 180);
+
+        return new Rect(100 + (index % 4) * 330, 100 + (index / 4) * 260, 280, 180);
+    }
+
+    private static void SavePosition(NovelBaseNodeView nodeView)
+    {
         Rect position = nodeView.GetPosition();
-        string key = GetNodeTransitionPositionKey(nodeView.Model);
+        string key = GetPositionKey(nodeView.GraphModel);
 
         EditorPrefs.SetFloat(key + "_x", position.x);
         EditorPrefs.SetFloat(key + "_y", position.y);
-
-        Debug.Log($"SAVED TRANSITION POSITION: {nodeView.Model.name} -> {position.x}, {position.y}");
-    }
-
-    private string GetNodePositionKey(AbstractNovelItemModel model)
-    {
-        string assetPath = AssetDatabase.GetAssetPath(model);
-        return $"NovelGraph_NodePosition_{assetPath}";
-    }
-
-    private string GetNodeTransitionPositionKey(NovelChapterTransitionModel model)
-    {
-        string assetPath = AssetDatabase.GetAssetPath(model);
-        return $"NovelGraph_NodeTransitionPosition_{assetPath}";
-    }
-
-    private void SetTransitionModelReference(
-    NovelChapterTransitionModel sourceModel,
-    string fieldName,
-    AbstractNovelItemModel targetModel)
-    {
-        if (sourceModel == null)
-        {
-            Debug.LogError("Transition source model is null.");
-            return;
-        }
-
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-        {
-            Debug.LogError($"Field not found: {fieldName} on {sourceModel.name}");
-            return;
-        }
-
-        Undo.RecordObject(sourceModel, "Update Transition Link");
-
-        property.objectReferenceValue = targetModel;
-
-        serializedObject.ApplyModifiedProperties();
-
-        EditorUtility.SetDirty(sourceModel);
-        AssetDatabase.SaveAssets();
-
-        Debug.Log($"SAVED TRANSITION LINK: {sourceModel.name}.{fieldName} -> {(targetModel != null ? targetModel.name : "null")}");
-    }
-
-    private Rect GetSavedNodePosition(AbstractNovelItemModel model, int index)
-    {
-        string key = GetNodePositionKey(model);
-
-        if (EditorPrefs.HasKey(key + "_x") && EditorPrefs.HasKey(key + "_y"))
-        {
-            float savedX = EditorPrefs.GetFloat(key + "_x");
-            float savedY = EditorPrefs.GetFloat(key + "_y");
-            return new Rect(savedX, savedY, 280, 180);
-        }
-
-        float x = 100 + (index % 4) * 330;
-        float y = 100 + (index / 4) * 260;
-
-        return new Rect(x, y, 280, 180);
-    }
-
-    private Rect GetSavedNodeTransitionPosition(NovelChapterTransitionModel model, int index)
-    {
-        string key = GetNodeTransitionPositionKey(model);
-
-        if (EditorPrefs.HasKey(key + "_x") && EditorPrefs.HasKey(key + "_y"))
-        {
-            float savedX = EditorPrefs.GetFloat(key + "_x");
-            float savedY = EditorPrefs.GetFloat(key + "_y");
-            return new Rect(savedX, savedY, 280, 180);
-        }
-
-        float x = 100 + (index % 4) * 330;
-        float y = 100 + (index / 4) * 260;
-
-        return new Rect(x, y, 280, 180);
-    }
-
-    private void SaveNodePosition(NovelNodeView nodeView)
-    {
-        if (nodeView == null || nodeView.Model == null)
-            return;
-
-        Rect position = nodeView.GetPosition();
-        string key = GetNodePositionKey(nodeView.Model);
-
-        EditorPrefs.SetFloat(key + "_x", position.x);
-        EditorPrefs.SetFloat(key + "_y", position.y);
-
-        Debug.Log($"SAVED POSITION: {nodeView.Model.name} -> {position.x}, {position.y}");
-    }
-
-    private AbstractNovelItemModel GetModelReference(AbstractNovelItemModel sourceModel, string fieldName)
-    {
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-            return null;
-
-        return property.objectReferenceValue as AbstractNovelItemModel;
-    }
-
-    private AbstractNovelItemModel GetTransitionTargetReference(NovelChapterTransitionModel sourceModel, string fieldName)
-    {
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-            return null;
-
-        return property.objectReferenceValue as AbstractNovelItemModel;
-    }
-
-    private void SetModelReference(AbstractNovelItemModel sourceModel, string fieldName, AbstractNovelItemModel targetModel)
-    {
-        if (sourceModel == null)
-        {
-            Debug.LogError("Source model is null.");
-            return;
-        }
-
-        SerializedObject serializedObject = new SerializedObject(sourceModel);
-        serializedObject.Update();
-
-        SerializedProperty property = serializedObject.FindProperty(fieldName);
-
-        if (property == null)
-        {
-            Debug.LogError($"Field not found: {fieldName} on {sourceModel.name}. Type: {sourceModel.GetType().Name}");
-            return;
-        }
-
-        Undo.RecordObject(sourceModel, "Update Novel Link");
-
-        property.objectReferenceValue = targetModel;
-
-        serializedObject.ApplyModifiedProperties();
-
-        EditorUtility.SetDirty(sourceModel);
-        AssetDatabase.SaveAssets();
-
-        Debug.Log($"SAVED LINK: {sourceModel.name}.{fieldName} -> {(targetModel != null ? targetModel.name : "null")}");
     }
 
     public override List<Port> GetCompatiblePorts(Port startPort, NodeAdapter nodeAdapter)
     {
-        List<Port> compatiblePorts = new();
-
-        ports.ForEach(port =>
+        return ports.ToList().Where(port =>
         {
-            bool isDifferentNode = port.node != startPort.node;
-            bool isDifferentDirection = port.direction != startPort.direction;
+            if (port.node == startPort.node || port.direction == startPort.direction)
+                return false;
 
-            if (isDifferentNode && isDifferentDirection)
-            {
-                compatiblePorts.Add(port);
-            }
-        });
+            Port output = startPort.direction == Direction.Output ? startPort : port;
+            Port input = output == startPort ? port : startPort;
 
-        return compatiblePorts;
+            return output.portType.IsAssignableFrom(input.portType);
+        }).ToList();
     }
 }

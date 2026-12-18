@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a512d355c4f36374aa8a32af8e7974e9, type: 3}
+  m_Name: Med_014
+  m_EditorClassIdentifier: Novel.Runtime::NovelItemChoiceableModel
+  id: 7cf769f4677b8404ea303c89f849b7e0
+  editorNodeColor: {r: 1, g: 0, b: 0, a: 1}
+  nameText: '???:'
+  speachText: "\u201C\u042F \u0410\u043A\u0442\u0430\u043D. \u041F\u0440\u043E\u0441\u0442\u043E \u043E\u043D\u0430 \u0432\u0430\u043B\u0438\u0442 \u043D\u0430 \u0432\u0435\u0442\u0432\u044F\u0445 \u0432\u0441\u0435\u0445 \u043F\u043E\u0434\u0440\u044F\u0434. \u041C\u0435\u043D\u044F \u043D\u0430 \u043F\u0440\u043E\u0448\u043B\u043E\u0439 \u043D\u0435\u0434\u0435\u043B\u0435 \u0442\u0430\u043A \u0438 \u0443\u043B\u043E\u0436\u0438\u043B\u0430.\u201D"
+  characterSprite: {fileID: 0}
+  backgroundSprite: {fileID: 21300000, guid: 0cc680a868568754c9348b6e67fbd022, type: 3}
+  characterAnimTrigger: fromLeft
+  choices:
+  - text: "\u201C\u0421\u043F\u0430\u0441\u0438\u0431\u043E, \u0432\u044B\u0440\u0443\u0447\u0438\u043B\u201D"
+    showIf: []
+    effects:
+    - variable: {fileID: 11400000, guid: 07bd395aee101cf4db0a8d6689e5b13d, type: 2}
+      operation: 1
+      value: 1
+    target: {fileID: 11400000, guid: 490fa866eb5262747a68749b59b086ca, type: 2}
+  - text: "\u201C\u042F \u0431\u044B \u0438 \u0441\u0430\u043C\u0430 \u0432\u0441\u043F\u043E\u043C\u043D\u0438\u043B\u0430\u201D"
+    showIf: []
+    effects: []
+    target: {fileID: 11400000, guid: 26fbac75b423f0c408251c28a3baa37f, type: 2}
+  - text: "\u201C\u0422\u044B \u0432\u0441\u0435\u0433\u0434\u0430 \u0432\u0441\u0435\u043C \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0448\u044C?\u201D"
+    showIf: []
+    effects: []
+    target: {fileID: 11400000, guid: 9e8c60dbfabeb224daac3debc84f39f8, type: 2}

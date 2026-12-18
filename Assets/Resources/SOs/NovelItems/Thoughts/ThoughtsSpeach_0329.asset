@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
   m_Name: ThoughtsSpeach_0329
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
+  id: 23e62a184bd3aac49b4240de95fd4477
+  editorNodeColor: {r: 0.282353, g: 0.8196079, b: 0.8000001, a: 1}
   nameText: ...
-  speachText: "\u0410\u0439\u043A\u0430 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E
-    \u0437\u0430\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0433\u043B\u0430\u0437\u0430."
+  speachText: "{name} \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E \u0437\u0430\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0433\u043B\u0430\u0437\u0430."
   characterSprite: {fileID: 0}
   backgroundSprite: {fileID: -3423043350003973055, guid: cc5d0e24eb685bc47b8cef0b21da3341, type: 3}
   characterAnimTrigger: fromLeft
-  editorNodeColor: {r: 0.282353, g: 0.8196079, b: 0.8000001, a: 1}
   nextModel: {fileID: 11400000, guid: 97808ba6e63019b48a10609c0b04db9c, type: 2}
+  chapterTransitionModel: {fileID: 0}
+  effects: []

@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using System.Linq;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,19 +45,21 @@ public class NovelView : MonoBehaviour
     protected virtual void OnEnable()
     {
         controller.OnModelActivated += OnModelActivate;
+        controller.OnChoicesActivated += ShowChoices;
         controller.OnTransitionActivated += OnTransitionActivated;
     }
 
     protected virtual void OnDisable()
     {
         controller.OnModelActivated -= OnModelActivate;
+        controller.OnChoicesActivated -= ShowChoices;
         controller.OnTransitionActivated -= OnTransitionActivated;
     }
 
     protected virtual void Awake()
         => controller = GetComponent<NovelController>();
 
-    private void OnTransitionActivated(NovelChapterTransitionModel model)
+    private void OnTransitionActivated(string chapterTitle)
     {
         if (transitionFadeCoroutine != null)
         {
@@ -80,7 +82,7 @@ public class NovelView : MonoBehaviour
         SetTransitionAlpha(1f);
 
         transitionText.text = "";
-        transitionTextCoroutine = StartCoroutine(SetTextWithDelay(transitionText, model.ChapterTitle));
+        transitionTextCoroutine = StartCoroutine(SetTextWithDelay(transitionText, chapterTitle));
 
         firstChoiceImage.raycastTarget = false;
         secondChoiceImage.raycastTarget = false;
@@ -89,7 +91,7 @@ public class NovelView : MonoBehaviour
         isTransitioning = true;
     }
 
-    private void OnModelActivate(AbstractNovelGraphNodeModel otherModel)
+    private void OnModelActivate(AbstractNovelItemModel model, string speaker, string speech)
     {
         if (!isTransitioning)
         {
@@ -105,24 +107,15 @@ public class NovelView : MonoBehaviour
             isTransitioning = false;
         }
 
-        if (otherModel is not AbstractNovelItemModel model) return;
-
         if (!nameCoroutine.IsUnityNull())
             StopCoroutine(nameCoroutine);
-        nameCoroutine = StartCoroutine(SetTextWithDelay(nameText, model.NameText));
+        nameCoroutine = StartCoroutine(SetTextWithDelay(nameText, speaker));
 
         if (!speachCoroutine.IsUnityNull())
             StopCoroutine(speachCoroutine);
-        speachCoroutine = StartCoroutine(SetTextWithDelay(speachText, model.SpeachText));
+        speachCoroutine = StartCoroutine(SetTextWithDelay(speachText, speech));
 
-        SetChoiceVisibility(false);
-        if (model is NovelItemChoiceableModel choiceableModel)
-        {
-            firstChoiceText.text = choiceableModel.FirstChoiceText;
-            secondChoiceText.text = choiceableModel.SecondChoiceText;
-            thirdChoiceText.text = choiceableModel.ThirdChoiceText;
-            SetChoiceVisibility(true);
-        }
+        HideChoices();
 
         if (model.CharacterSprite != null && !model.CharacterSprite.name.ToLower().Trim().Equals("Aika".ToLower().Trim()))
         {
@@ -197,10 +190,28 @@ public class NovelView : MonoBehaviour
         transitionText.color = textColor;
     }
 
-    protected virtual void SetChoiceVisibility(bool status)
+    private void ShowChoices(IReadOnlyList<string> choices)
     {
-        firstChoiceButton.gameObject.SetActive(status);
-        secondChoiceButton.gameObject.SetActive(status);
-        thirdChoiceButton.gameObject.SetActive(status);
+        if (choices.Count > 3)
+            Debug.LogError($"Only 3 choice buttons exist, {choices.Count - 3} choices are hidden.", this);
+
+        ShowChoice(firstChoiceButton, firstChoiceText, choices, 0);
+        ShowChoice(secondChoiceButton, secondChoiceText, choices, 1);
+        ShowChoice(thirdChoiceButton, thirdChoiceText, choices, 2);
+    }
+
+    private void ShowChoice(Button button, Text label, IReadOnlyList<string> choices, int index)
+    {
+        if (index >= choices.Count) return;
+
+        label.text = choices[index];
+        button.gameObject.SetActive(true);
+    }
+
+    private void HideChoices()
+    {
+        firstChoiceButton.gameObject.SetActive(false);
+        secondChoiceButton.gameObject.SetActive(false);
+        thirdChoiceButton.gameObject.SetActive(false);
     }
 }

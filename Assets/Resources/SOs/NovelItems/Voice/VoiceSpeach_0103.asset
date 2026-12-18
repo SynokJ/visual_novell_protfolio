@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
   m_Name: VoiceSpeach_0103
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
+  id: 4bb92245abd1d0b48806c33ca07efcd7
+  editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
   nameText: ...
-  speachText: "\u0410\u0439\u043A\u0430 \u0441\u043C\u043E\u0442\u0440\u0438\u0442
-    \u043D\u0430 \u043D\u0435\u0433\u043E."
+  speachText: "{name} \u0441\u043C\u043E\u0442\u0440\u0438\u0442 \u043D\u0430 \u043D\u0435\u0433\u043E."
   characterSprite: {fileID: 0}
   backgroundSprite: {fileID: 21300000, guid: bf4040f48b03eaf4c940cdc3a990ba45, type: 3}
   characterAnimTrigger: fromLeft
-  editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
   nextModel: {fileID: 11400000, guid: 21fc326288ef88348b0788421c037007, type: 2}
+  chapterTransitionModel: {fileID: 0}
+  effects: []
