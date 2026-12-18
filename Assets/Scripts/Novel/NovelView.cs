@@ -59,7 +59,7 @@ public class NovelView : MonoBehaviour
     protected virtual void Awake()
         => controller = GetComponent<NovelController>();
 
-    private void OnTransitionActivated(NovelChapterTransitionModel model)
+    private void OnTransitionActivated(string chapterTitle)
     {
         if (transitionFadeCoroutine != null)
         {
@@ -82,7 +82,7 @@ public class NovelView : MonoBehaviour
         SetTransitionAlpha(1f);
 
         transitionText.text = "";
-        transitionTextCoroutine = StartCoroutine(SetTextWithDelay(transitionText, model.ChapterTitle));
+        transitionTextCoroutine = StartCoroutine(SetTextWithDelay(transitionText, chapterTitle));
 
         firstChoiceImage.raycastTarget = false;
         secondChoiceImage.raycastTarget = false;
@@ -91,7 +91,7 @@ public class NovelView : MonoBehaviour
         isTransitioning = true;
     }
 
-    private void OnModelActivate(AbstractNovelItemModel model)
+    private void OnModelActivate(AbstractNovelItemModel model, string speaker, string speech)
     {
         if (!isTransitioning)
         {
@@ -109,11 +109,11 @@ public class NovelView : MonoBehaviour
 
         if (!nameCoroutine.IsUnityNull())
             StopCoroutine(nameCoroutine);
-        nameCoroutine = StartCoroutine(SetTextWithDelay(nameText, model.NameText));
+        nameCoroutine = StartCoroutine(SetTextWithDelay(nameText, speaker));
 
         if (!speachCoroutine.IsUnityNull())
             StopCoroutine(speachCoroutine);
-        speachCoroutine = StartCoroutine(SetTextWithDelay(speachText, model.SpeachText));
+        speachCoroutine = StartCoroutine(SetTextWithDelay(speachText, speech));
 
         HideChoices();
 
@@ -190,7 +190,7 @@ public class NovelView : MonoBehaviour
         transitionText.color = textColor;
     }
 
-    private void ShowChoices(IReadOnlyList<NovelChoice> choices)
+    private void ShowChoices(IReadOnlyList<string> choices)
     {
         if (choices.Count > 3)
             Debug.LogError($"Only 3 choice buttons exist, {choices.Count - 3} choices are hidden.", this);
@@ -200,11 +200,11 @@ public class NovelView : MonoBehaviour
         ShowChoice(thirdChoiceButton, thirdChoiceText, choices, 2);
     }
 
-    private void ShowChoice(Button button, Text label, IReadOnlyList<NovelChoice> choices, int index)
+    private void ShowChoice(Button button, Text label, IReadOnlyList<string> choices, int index)
     {
         if (index >= choices.Count) return;
 
-        label.text = choices[index].Text;
+        label.text = choices[index];
         button.gameObject.SetActive(true);
     }
 

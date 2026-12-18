@@ -8,9 +8,10 @@ public class NovelController : MonoBehaviour, INovelFlow
     // Guards against branches that point back at each other.
     private const int MAX_REDIRECTS = 100;
 
-    public event Action<AbstractNovelItemModel> OnModelActivated = delegate { };
-    public event Action<IReadOnlyList<NovelChoice>> OnChoicesActivated = delegate { };
-    public event Action<NovelChapterTransitionModel> OnTransitionActivated = delegate { };
+    // Texts are passed already formatted, so views never deal with tokens.
+    public event Action<AbstractNovelItemModel, string, string> OnModelActivated = delegate { };
+    public event Action<IReadOnlyList<string>> OnChoicesActivated = delegate { };
+    public event Action<string> OnTransitionActivated = delegate { };
 
     public IReadOnlyGameState State => state;
 
@@ -96,7 +97,7 @@ public class NovelController : MonoBehaviour, INovelFlow
         nextModel = next;
         nextButton.gameObject.SetActive(true);
 
-        OnModelActivated(line);
+        ActivateLine(line);
     }
 
     void INovelFlow.ShowChoices(AbstractNovelItemModel line, IReadOnlyList<NovelChoice> choices)
@@ -108,8 +109,13 @@ public class NovelController : MonoBehaviour, INovelFlow
         nextModel = null;
         nextButton.gameObject.SetActive(false);
 
-        OnModelActivated(line);
-        OnChoicesActivated(choices);
+        string[] texts = new string[choices.Count];
+
+        for (int i = 0; i < choices.Count; i++)
+            texts[i] = Format(choices[i].Text);
+
+        ActivateLine(line);
+        OnChoicesActivated(texts);
     }
 
     void INovelFlow.ShowChapter(NovelChapterTransitionModel chapter)
@@ -121,8 +127,14 @@ public class NovelController : MonoBehaviour, INovelFlow
         if (nextModel == null)
             Debug.LogError($"Chapter '{chapter.name}' has no start model assigned.", chapter);
 
-        OnTransitionActivated(chapter);
+        OnTransitionActivated(Format(chapter.ChapterTitle));
     }
+
+    private void ActivateLine(AbstractNovelItemModel line)
+        => OnModelActivated(line, Format(line.NameText), Format(line.SpeachText));
+
+    private string Format(string text)
+        => StoryText.Format(text, state);
 
     private void OnFirstChoiceClicked() => Choose(0);
 
