@@ -2374,6 +2374,10 @@ MonoBehaviour:
   firstChoiceButton: {fileID: 1655960330}
   secondChoiceButton: {fileID: 612668047}
   thirdChoiceButton: {fileID: 700651967}
+  facultyVariable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+  outfitVariable: {fileID: 11400000, guid: 3772b1336728027438fd66d96a2459c8, type: 2}
+  outfitCatalog: {fileID: 11400000, guid: 31b82a80cffdfee4a887f5c1282c4371, type: 2}
+  customization: {fileID: 1840505219}
 --- !u!1 &1612112207
 GameObject:
   m_ObjectHideFlags: 0
@@ -2785,6 +2789,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomizationManager
   skeletonAnimation: {fileID: 273046597}
+  keyboardControls: 1
 --- !u!4 &1840505220
 Transform:
   m_ObjectHideFlags: 0

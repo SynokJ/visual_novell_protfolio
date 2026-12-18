@@ -2,6 +2,7 @@
     "name": "Novel.Tests.EditMode",
     "references": [
         "Novel.Runtime",
+        "spine-unity",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

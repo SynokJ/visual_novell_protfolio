@@ -24,6 +24,12 @@ public class NovelController : MonoBehaviour, INovelFlow
     [SerializeField] protected Button secondChoiceButton = default;
     [SerializeField] protected Button thirdChoiceButton = default;
 
+    [Space, Header("Start Screen Choices:")]
+    [SerializeField] protected VariableModel facultyVariable = default;
+    [SerializeField] protected VariableModel outfitVariable = default;
+    [SerializeField] protected OutfitCatalogModel outfitCatalog = default;
+    [SerializeField] protected CustomizationManager customization = default;
+
     // New every time the Game scene loads; replaced when a save is continued.
     private GameState state = new GameState();
     private readonly IGameSaveStorage storage = new PlayerPrefsGameSaveStorage();
@@ -60,7 +66,33 @@ public class NovelController : MonoBehaviour, INovelFlow
 
         if (LaunchRequest.ConsumeContinue() && TryContinue()) return;
 
+        NewGameSettings settings = LaunchRequest.ConsumeNewGame();
+
+        if (settings != null)
+            Begin(settings);
+
         GoTo(startTransition);
+    }
+
+    private void Begin(NewGameSettings settings)
+    {
+        state.SetPlayerName(settings.PlayerName);
+        state.Set(facultyVariable, settings.Faculty);
+        state.Set(outfitVariable, settings.Outfit);
+        WearStartingOutfit();
+    }
+
+    private void WearStartingOutfit()
+    {
+        int outfit = state.Get(outfitVariable);
+
+        if (outfit < 0 || outfit >= outfitCatalog.Outfits.Count)
+        {
+            Debug.LogError($"Outfit {outfit} is not in the catalog.", this);
+            return;
+        }
+
+        customization.WearBody(outfitCatalog.Outfits[outfit].BodyAttachment);
     }
 
     public bool SaveGame()

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367b75daaee013e4f9f5a5fa76b4f531, type: 3}
+  m_Name: OutfitCatalog
+  m_EditorClassIdentifier: Novel.Runtime::OutfitCatalogModel
+  outfits:
+  - title: CASUAL
+    bodyAttachment: Dress/Free Blue
+  - title: STUDY
+    bodyAttachment: Dress/School
+  - title: FEMININE
+    bodyAttachment: Dress/Soft Pink
+  - title: EVENING
+    bodyAttachment: Dress/Luxury Red
+  - title: COMFY
+    bodyAttachment: Dress/Sport
