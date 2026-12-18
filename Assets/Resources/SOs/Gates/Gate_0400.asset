@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: Gate_0400
   m_EditorClassIdentifier: Assembly-CSharp::NovelInterestBranchModel
   editorNodeColor: {r: 0.22, g: 0.22, b: 0.22, a: 1}
-  threshold: 3
-  atOrAboveModel: {fileID: 11400000, guid: ca538adaccf84151adcd796958361f85, type: 2}
-  belowModel: {fileID: 11400000, guid: b67ff7a1458b45b99635ae7a324abddc, type: 2}
+  cases:
+  - conditions:
+    - variable: {fileID: 11400000, guid: 428b5dae5461c024e9f5608208ee39c3, type: 2}
+      comparison: 2
+      value: 3
+    target: {fileID: 11400000, guid: ca538adaccf84151adcd796958361f85, type: 2}
+  fallbackModel: {fileID: 11400000, guid: b67ff7a1458b45b99635ae7a324abddc, type: 2}

@@ -1,8 +1,9 @@
 ﻿<Solution>
   <Project Path="spine-unity-examples.csproj" />
+  <Project Path="Novel.Runtime.csproj" />
   <Project Path="spine-unity-editor.csproj" />
   <Project Path="spine-unity.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="Novel.Tests.EditMode.csproj" />
   <Project Path="spine-unity-examples-editor.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Novel.Editor.csproj" />
 </Solution>
