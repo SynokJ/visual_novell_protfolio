@@ -3,7 +3,10 @@ name: CI
 on:
   # Allows starting a run by hand from the Actions tab.
   workflow_dispatch:
-  # TODO(human): choose which events run this pipeline automatically.
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 # A newer push to the same branch cancels the run that is already in progress.
 concurrency:
