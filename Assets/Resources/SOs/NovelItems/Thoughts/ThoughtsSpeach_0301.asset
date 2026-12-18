@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
   m_Name: ThoughtsSpeach_0301
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
+  id: 786727b57813466489d2084cd1cb891f
   editorNodeColor: {r: 0.282353, g: 0.8196079, b: 0.8000001, a: 1}
   nameText: "{name} (\u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0435):"
   speachText: "\u0421\u0435\u0440\u044C\u0435\u0437\u043D\u043E?"

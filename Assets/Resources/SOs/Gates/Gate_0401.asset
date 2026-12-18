@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1e7a3b9d2f4e6a8b0c1d2e3f405162, type: 3}
   m_Name: Gate_0401
   m_EditorClassIdentifier: Assembly-CSharp::NovelInterestBranchModel
+  id: bd4c334a49074175b2a3d1a5a7ec78a7
   editorNodeColor: {r: 0.22, g: 0.22, b: 0.22, a: 1}
   cases:
   - conditions:

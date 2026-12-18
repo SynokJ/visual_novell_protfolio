@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a512d355c4f36374aa8a32af8e7974e9, type: 3}
   m_Name: Question_0200
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemChoiceableModel
+  id: 46529d833ecec6c43a197cfc7df03467
   editorNodeColor: {r: 1, g: 0, b: 0, a: 1}
   nameText: "\u0422\u0438\u043C\u0443\u0440:"
   speachText: "\u201C\u0428\u0430\u0440\u0438\u0448\u044C, \u044F \u0441\u043C\u043E\u0442\u0440\u044E.\u201D"

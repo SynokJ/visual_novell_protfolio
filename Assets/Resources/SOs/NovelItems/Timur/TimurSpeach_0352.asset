@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
   m_Name: TimurSpeach_0352
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
+  id: 88e65114388025248bf3b611abd0ce72
+  editorNodeColor: {r: 0, g: 0, b: 0, a: 1}
   nameText: "\u0422\u0438\u043C\u0443\u0440:"
   speachText: " \u2014 \u041E\u0431\u044A\u044F\u0441\u043D\u044F\u0439 \u0434\u0430\u043B\u044C\u0448\u0435."
   characterSprite: {fileID: 21300000, guid: bcd3b51c76f383d48bf175fdaae2347e, type: 3}
   backgroundSprite: {fileID: -3423043350003973055, guid: cc5d0e24eb685bc47b8cef0b21da3341, type: 3}
   characterAnimTrigger: fromLeft
-  editorNodeColor: {r: 0, g: 0, b: 0, a: 1}
   nextModel: {fileID: 0}
   chapterTransitionModel: {fileID: 11400000, guid: 5eb7d6f943e242118edd7f39895baae7, type: 2}
+  effects: []

@@ -24,8 +24,12 @@ public class NovelController : MonoBehaviour, INovelFlow
     [SerializeField] protected Button secondChoiceButton = default;
     [SerializeField] protected Button thirdChoiceButton = default;
 
-    // New every time the Game scene loads, so each playthrough starts from the defaults.
-    private readonly GameState state = new GameState();
+    // New every time the Game scene loads; replaced when a save is continued.
+    private GameState state = new GameState();
+    private readonly IGameSaveStorage storage = new PlayerPrefsGameSaveStorage();
+
+    // The state as it was before the node on screen was entered, so loading applies its effects only once.
+    private GameState checkpoint;
 
     private AbstractNovelGraphNodeModel nextModel;
     private AbstractNovelGraphNodeModel redirect;
@@ -54,7 +58,38 @@ public class NovelController : MonoBehaviour, INovelFlow
             return;
         }
 
+        if (LaunchRequest.ConsumeContinue() && TryContinue()) return;
+
         GoTo(startTransition);
+    }
+
+    public bool SaveGame()
+    {
+        if (checkpoint == null)
+        {
+            Debug.LogError("There is nothing to save yet.", this);
+            return false;
+        }
+
+        storage.Save(checkpoint);
+        return true;
+    }
+
+    private bool TryContinue()
+    {
+        if (!storage.TryLoad(out GameState saved)) return false;
+
+        AbstractNovelGraphNodeModel node = NovelNodeLibrary.Find(saved.CurrentNodeId);
+
+        if (node == null)
+        {
+            Debug.LogError($"Saved story node '{saved.CurrentNodeId}' no longer exists, starting over.", this);
+            return false;
+        }
+
+        state = saved;
+        GoTo(node);
+        return true;
     }
 
     public virtual void StepNovelProgression()
@@ -69,6 +104,8 @@ public class NovelController : MonoBehaviour, INovelFlow
         for (int i = 0; i < MAX_REDIRECTS && node != null; i++)
         {
             redirect = null;
+            state.SetCurrentNodeId(node.Id);
+            checkpoint = state.Clone();
             node.Enter(this);
             node = redirect;
         }

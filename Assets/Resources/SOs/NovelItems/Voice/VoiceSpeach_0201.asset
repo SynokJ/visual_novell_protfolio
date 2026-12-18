@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
   m_Name: VoiceSpeach_0201
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
+  id: 6e8afd2d22bcf8f4e8b1ec4be027e94e
   editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
   nameText: ...
   speachText: "{name} \u0438\u0434\u0435\u0442."

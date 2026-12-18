@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ab125573072bbf46bdd2de18862ab19, type: 3}
   m_Name: Chapter_02
   m_EditorClassIdentifier: Assembly-CSharp::ChapterTransitionModel
+  id: f506f90527120044299023f2f432b81d
   editorNodeColor: {r: 0.2941177, g: 0, b: 0.509804, a: 1}
   chapterTitle: '#2 Coridor'
   startNovelModel: {fileID: 11400000, guid: 6e8afd2d22bcf8f4e8b1ec4be027e94e, type: 2}

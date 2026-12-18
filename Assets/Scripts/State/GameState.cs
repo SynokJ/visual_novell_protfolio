@@ -15,6 +15,9 @@ public class GameState : IReadOnlyGameState
     [SerializeField] private string currentNodeId = default;
     [SerializeField] private List<VariableValue> values = new List<VariableValue>();
 
+    public GameState Clone()
+        => JsonUtility.FromJson<GameState>(JsonUtility.ToJson(this));
+
     public void SetPlayerName(string value)
         => playerName = value?.Trim();
 
