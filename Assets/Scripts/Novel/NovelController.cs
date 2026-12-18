@@ -7,6 +7,10 @@ public class NovelController : MonoBehaviour
 {
     public event Action<AbstractNovelGraphNodeModel> OnModelActivated = delegate { };
     public event Action<NovelChapterTransitionModel> OnTransitionActivated = delegate { };
+    public event Action<int> OnInterestChanged = delegate { };
+
+    // Timur's interest in Aika, accumulated from choices; lives per controller so every playthrough starts at 0.
+    public int Interest { get; private set; }
 
     [SerializeField] protected NovelModel model = default;
     [SerializeField] protected NovelChapterTransitionModel startTransition = default;
@@ -48,6 +52,11 @@ public class NovelController : MonoBehaviour
         {
             FinishTransition();
             return;
+        }
+
+        while (nextSpeachModel is NovelInterestBranchModel branchModel)
+        {
+            nextSpeachModel = branchModel.Resolve(Interest);
         }
 
         if (nextSpeachModel is NovelChapterTransitionModel transitionModel)
@@ -129,16 +138,28 @@ public class NovelController : MonoBehaviour
 
     protected virtual void UpdateByChoice()
     {
-        nextSpeachModel = currentSpeachChoiceableModel.TryGetProgressModel(default);
-        OnModelActivated(nextSpeachModel);
+        AbstractNovelGraphNodeModel chosenModel = currentSpeachChoiceableModel.TryGetProgressModel(default);
+        ChangeInterest(currentSpeachChoiceableModel.SelectedInterestChange);
+        currentSpeachChoiceableModel.ResetSelection();
 
-        firstChoiceButton.onClick.RemoveAllListeners();
-        secondChoiceButton.onClick.RemoveAllListeners();
-        thirdChoiceButton.onClick.RemoveAllListeners();
+        if (chosenModel == null)
+        {
+            Debug.LogWarning($"Choice on '{currentSpeachChoiceableModel.name}' has no target model assigned.");
+            return;
+        }
 
-        nextButton.gameObject.SetActive(true);
+        // Route through the normal flow so a choice leading to another choice,
+        // a chapter transition or the end of a branch is handled like any other node.
+        nextSpeachModel = chosenModel;
+        StepNovelProgression();
+    }
 
-        Switch(nextSpeachModel);
+    protected virtual void ChangeInterest(int delta)
+    {
+        if (delta == 0) return;
+
+        Interest += delta;
+        OnInterestChanged(Interest);
     }
 
     protected virtual void Switch(AbstractNovelGraphNodeModel tempItemModel)
