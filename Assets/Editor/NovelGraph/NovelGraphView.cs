@@ -83,7 +83,7 @@ public class NovelGraphView : GraphView
         {
             AbstractNovelItemModel item => new NovelNodeView(item),
             NovelChapterTransitionModel transition => new NovelTransitionNodeView(transition),
-            NovelInterestBranchModel branch => new NovelBranchNodeView(branch),
+            NovelConditionBranchModel branch => new NovelBranchNodeView(branch),
             _ => null
         };
     }

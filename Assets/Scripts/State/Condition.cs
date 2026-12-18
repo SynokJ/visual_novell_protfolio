@@ -24,6 +24,9 @@ public struct Condition
         this.value = value;
     }
 
+    public override string ToString()
+        => $"{(variable != null ? variable.Id : "<none>")} {comparison} {value}";
+
     public bool IsMet(IReadOnlyGameState state)
     {
         if (variable == null)

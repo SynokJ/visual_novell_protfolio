@@ -1,18 +1,19 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class NovelController : MonoBehaviour
+public class NovelController : MonoBehaviour, INovelFlow
 {
-    public event Action<AbstractNovelGraphNodeModel> OnModelActivated = delegate { };
+    // Guards against branches that point back at each other.
+    private const int MAX_REDIRECTS = 100;
+
+    public event Action<AbstractNovelItemModel> OnModelActivated = delegate { };
+    public event Action<IReadOnlyList<NovelChoice>> OnChoicesActivated = delegate { };
     public event Action<NovelChapterTransitionModel> OnTransitionActivated = delegate { };
-    public event Action<int> OnInterestChanged = delegate { };
 
-    // Timur's interest in Aika, accumulated from choices; lives per controller so every playthrough starts at 0.
-    public int Interest { get; private set; }
+    public IReadOnlyGameState State => state;
 
-    [SerializeField] protected NovelModel model = default;
     [SerializeField] protected NovelChapterTransitionModel startTransition = default;
 
     [SerializeField] protected Button nextButton = default;
@@ -22,16 +23,12 @@ public class NovelController : MonoBehaviour
     [SerializeField] protected Button secondChoiceButton = default;
     [SerializeField] protected Button thirdChoiceButton = default;
 
-    protected AbstractNovelGraphNodeModel nextSpeachModel = default;
-    protected NovelItemChoiceableModel currentSpeachChoiceableModel = default;
+    // New every time the Game scene loads, so each playthrough starts from the defaults.
+    private readonly GameState state = new GameState();
 
-    private NovelChapterTransitionModel currentTransition = default;
-    private bool isShowingTransition;
-
-    protected virtual void Awake()
-    {
-        model.Init();
-    }
+    private AbstractNovelGraphNodeModel nextModel;
+    private AbstractNovelGraphNodeModel redirect;
+    private IReadOnlyList<NovelChoice> currentChoices;
 
     protected virtual void OnEnable()
     {
@@ -50,147 +47,103 @@ public class NovelController : MonoBehaviour
 
     protected virtual void Start()
     {
-        if (startTransition != null)
+        if (startTransition == null)
         {
-            ActivateTransition(startTransition);
+            Debug.LogError("NovelController has no start transition assigned.", this);
+            return;
         }
-        else
-        {
-            nextSpeachModel = model.NovelItemsModel.FirstOrDefault();
-            StepNovelProgression();
-        }
+
+        GoTo(startTransition);
     }
 
     public virtual void StepNovelProgression()
     {
-        if (isShowingTransition)
-        {
-            FinishTransition();
-            return;
-        }
-
-        while (nextSpeachModel is NovelInterestBranchModel branchModel)
-        {
-            nextSpeachModel = branchModel.Resolve(Interest);
-        }
-
-        if (nextSpeachModel is NovelChapterTransitionModel transitionModel)
-        {
-            ActivateTransition(transitionModel);
-            return;
-        }
-
-        foreach (AbstractNovelItemModel tempItemModel in model.NovelItemsModel)
-        {
-            if (tempItemModel.Equals(nextSpeachModel))
-            {
-                OnModelActivated(tempItemModel);
-
-                if (tempItemModel is NovelItemChoiceableModel choiceableModel)
-                {
-                    currentSpeachChoiceableModel = choiceableModel;
-                    nextButton.gameObject.SetActive(false);
-                }
-                else
-                {
-                    currentSpeachChoiceableModel = null;
-                    nextButton.gameObject.SetActive(true);
-                    Switch(tempItemModel);
-                }
-
-                break;
-            }
-        }
+        // Nothing to go to means the story has ended, or a choice is still pending.
+        if (nextModel != null)
+            GoTo(nextModel);
     }
 
-    protected virtual void ActivateTransition(NovelChapterTransitionModel transitionModel)
+    private void GoTo(AbstractNovelGraphNodeModel node)
     {
-        currentTransition = transitionModel;
-        isShowingTransition = true;
+        for (int i = 0; i < MAX_REDIRECTS && node != null; i++)
+        {
+            redirect = null;
+            node.Enter(this);
+            node = redirect;
+        }
 
+        if (node != null)
+            Debug.LogError($"Story keeps redirecting, stopped at '{node.name}'.", node);
+    }
+
+    void INovelFlow.Apply(IReadOnlyList<Effect> effects)
+    {
+        foreach (Effect effect in effects)
+            effect.Apply(state);
+    }
+
+    void INovelFlow.Redirect(AbstractNovelGraphNodeModel next)
+    {
+        if (next == null)
+            Debug.LogError("A story branch has no target assigned.");
+
+        redirect = next;
+    }
+
+    void INovelFlow.ShowLine(AbstractNovelItemModel line, AbstractNovelGraphNodeModel next)
+    {
+        currentChoices = null;
+        nextModel = next;
         nextButton.gameObject.SetActive(true);
-        currentSpeachChoiceableModel = null;
 
-        OnTransitionActivated(transitionModel);
+        OnModelActivated(line);
     }
 
-    protected virtual void FinishTransition()
+    void INovelFlow.ShowChoices(AbstractNovelItemModel line, IReadOnlyList<NovelChoice> choices)
     {
-        if (currentTransition == null)
+        if (choices.Count == 0)
+            Debug.LogError($"No choice is available on '{line.name}'.", line);
+
+        currentChoices = choices;
+        nextModel = null;
+        nextButton.gameObject.SetActive(false);
+
+        OnModelActivated(line);
+        OnChoicesActivated(choices);
+    }
+
+    void INovelFlow.ShowChapter(NovelChapterTransitionModel chapter)
+    {
+        currentChoices = null;
+        nextModel = chapter.StartNovelModel;
+        nextButton.gameObject.SetActive(true);
+
+        if (nextModel == null)
+            Debug.LogError($"Chapter '{chapter.name}' has no start model assigned.", chapter);
+
+        OnTransitionActivated(chapter);
+    }
+
+    private void OnFirstChoiceClicked() => Choose(0);
+
+    private void OnSecondChoiceClicked() => Choose(1);
+
+    private void OnThirdChoiceClicked() => Choose(2);
+
+    private void Choose(int index)
+    {
+        if (currentChoices == null || index >= currentChoices.Count) return;
+
+        NovelChoice choice = currentChoices[index];
+
+        if (choice.Target == null)
         {
-            isShowingTransition = false;
-            nextSpeachModel = model.NovelItemsModel.FirstOrDefault();
-            StepNovelProgression();
+            Debug.LogError($"Choice '{choice.Text}' has no target model assigned.");
             return;
         }
 
-        nextSpeachModel = currentTransition.StartNovelModel;
-
-        currentTransition = null;
-        isShowingTransition = false;
-
-        StepNovelProgression();
-    }
-
-    private void OnFirstChoiceClicked()
-    {
-        if (currentSpeachChoiceableModel == null) return;
-
-        currentSpeachChoiceableModel.FirstChoiceSelect();
-        UpdateByChoice();
-    }
-
-    private void OnSecondChoiceClicked()
-    {
-        if (currentSpeachChoiceableModel == null) return;
-
-        currentSpeachChoiceableModel.SecondChoiceSelect();
-        UpdateByChoice();
-    }
-
-    private void OnThirdChoiceClicked()
-    {
-        if (currentSpeachChoiceableModel == null) return;
-
-        currentSpeachChoiceableModel.ThirdChoiceSelect();
-        UpdateByChoice();
-    }
-
-    protected virtual void UpdateByChoice()
-    {
-        AbstractNovelGraphNodeModel chosenModel = currentSpeachChoiceableModel.TryGetProgressModel(default);
-        ChangeInterest(currentSpeachChoiceableModel.SelectedInterestChange);
-        currentSpeachChoiceableModel.ResetSelection();
-
-        if (chosenModel == null)
-        {
-            Debug.LogError($"Choice on '{currentSpeachChoiceableModel.name}' has no target model assigned.");
-            return;
-        }
-
-        // Route through the normal flow so a choice leading to another choice,
-        // a chapter transition or the end of a branch is handled like any other node.
-        nextSpeachModel = chosenModel;
-        StepNovelProgression();
-    }
-
-    protected virtual void ChangeInterest(int delta)
-    {
-        if (delta == 0) return;
-
-        Interest += delta;
-        OnInterestChanged(Interest);
-    }
-
-    protected virtual void Switch(AbstractNovelGraphNodeModel tempItemModel)
-    {
-        if (tempItemModel is AbstractNovelItemModel novelItemModel &&
-            novelItemModel.ChapterTransitionModel != null)
-        {
-            nextSpeachModel = novelItemModel.ChapterTransitionModel;
-            return;
-        }
-
-        nextSpeachModel = tempItemModel.TryGetProgressModel(tempItemModel);
+        currentChoices = null;
+        ((INovelFlow)this).Apply(choice.Effects);
+        GoTo(choice.Target);
     }
 }

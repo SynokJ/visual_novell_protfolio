@@ -26,9 +26,8 @@ public class NovelNodeView : NovelBaseNodeView
         }
         else if (model is NovelItemChoiceableModel choiceableModel)
         {
-            CreateOutputPort($"1: {choiceableModel.FirstChoiceText}", "firstChoiceModel", typeof(AbstractNovelGraphNodeModel));
-            CreateOutputPort($"2: {choiceableModel.SecondChoiceText}", "secondChoiceModel", typeof(AbstractNovelGraphNodeModel));
-            CreateOutputPort($"3: {choiceableModel.ThirdChoiceText}", "thirdChoiceModel", typeof(AbstractNovelGraphNodeModel));
+            for (int i = 0; i < choiceableModel.Choices.Count; i++)
+                CreateOutputPort($"{i + 1}: {choiceableModel.Choices[i].Text}", $"choices.Array.data[{i}].target", typeof(AbstractNovelGraphNodeModel));
         }
 
         RefreshExpandedState();
