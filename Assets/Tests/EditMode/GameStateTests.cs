@@ -48,6 +48,29 @@ public class GameStateTests
     }
 
     [Test]
+    public void Set_WithoutOptions_AllowsNegativeValues()
+    {
+        VariableModel points = Variable("timur_points");
+
+        new Effect(points, EffectOperation.Add, -2).Apply(state);
+
+        Assert.AreEqual(-2, state.Get(points));
+    }
+
+    [TestCase(-1, 0)]
+    [TestCase(3, 2)]
+    public void Set_OutsideOptions_ClampsAndLogsError(int value, int expected)
+    {
+        VariableModel faculty = Variable("faculty");
+        JsonUtility.FromJsonOverwrite("{\"optionNames\":[\"AUCA\",\"MED\",\"LINGUISTICS\"]}", faculty);
+        LogAssert.Expect(LogType.Error, new Regex("not an option"));
+
+        state.Set(faculty, value);
+
+        Assert.AreEqual(expected, state.Get(faculty));
+    }
+
+    [Test]
     public void Effect_AddStartsFromDefault_AndSetReplaces()
     {
         VariableModel trust = Variable("trust", 5);

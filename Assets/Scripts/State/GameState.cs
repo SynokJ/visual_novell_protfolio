@@ -46,8 +46,17 @@ public class GameState : IReadOnlyGameState
     // Every write passes through here, so this is the one place to restrict values.
     private static int Limit(VariableModel variable, int value)
     {
-        // TODO(human): decide which values a variable may hold.
-        return value;
+        int optionCount = variable.OptionNames?.Count ?? 0;
+
+        // Plain numbers such as points are unbounded and may go negative.
+        if (optionCount == 0) return value;
+
+        int limited = Mathf.Clamp(value, 0, optionCount - 1);
+
+        if (limited != value)
+            Debug.LogError($"GameState: {value} is not an option of '{variable.Id}', stored {limited}.", variable);
+
+        return limited;
     }
 
     private VariableValue Find(string id)
