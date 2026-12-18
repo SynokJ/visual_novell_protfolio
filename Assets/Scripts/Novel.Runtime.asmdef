@@ -1,0 +1,10 @@
+{
+    "name": "Novel.Runtime",
+    "references": [
+        "spine-unity",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.VisualScripting.Core"
+    ],
+    "autoReferenced": true
+}
