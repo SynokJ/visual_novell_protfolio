@@ -15,7 +15,7 @@ MonoBehaviour:
   id: d2695f3e88b10234ba77ee770bf7087d
   editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
   nameText: ...
-  speachText: "\u041E\u043D \u043B\u043E\u0432\u0438\u0442 \u0435\u0451 \u0432\u0437\u0433\u043B\u044F\u0434."
+  speachText: "\u041E\u043D \u043B\u043E\u0432\u0438\u0442 \u0432\u0437\u0433\u043B\u044F\u0434 \u0410\u0439\u043A\u0438."
   characterSprite: {fileID: 0}
   backgroundSprite: {fileID: 21300000, guid: bf4040f48b03eaf4c940cdc3a990ba45, type: 3}
   characterAnimTrigger: fromLeft

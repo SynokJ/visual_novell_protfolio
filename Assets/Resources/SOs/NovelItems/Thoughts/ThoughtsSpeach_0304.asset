@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NovelItemSimpleModel
   id: e96c86fb4220dc64980840fdef0d509e
   editorNodeColor: {r: 0.282353, g: 0.8196079, b: 0.8000001, a: 1}
-  nameText: "{name} (\u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0435):"
+  nameText: "\u0410\u0439\u043A\u0430 (\u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0435):"
   speachText: "\u041D\u0435 \u043F\u0440\u0438\u0434\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 15 \u043C\u0438\u043D\u0443\u0442 - \u043C\u0435\u043D \u043A\u0435\u0442\u0435\u043C!"
   characterSprite: {fileID: 21300000, guid: ea7bf05d8b0dc3a4a9cbc2558c6630e3, type: 3}
   backgroundSprite: {fileID: -3423043350003973055, guid: cc5d0e24eb685bc47b8cef0b21da3341, type: 3}
