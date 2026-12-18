@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bab3967fce16c4a8010801fdd58d9d, type: 3}
+  m_Name: Coffee_001
+  m_EditorClassIdentifier: Novel.Runtime::NovelItemSimpleModel
+  id: b4116ddb824629d408824b8e397f7acc
+  editorNodeColor: {r: 1, g: 0.4117647, b: 0.7058824, a: 1}
+  nameText: ...
+  speachText: "\u041F\u044F\u0442\u043D\u0438\u0446\u0430. \u0412\u0435\u0447\u0435\u0440. \u041A\u043E\u0444\u0435\u0439\u043D\u044F."
+  characterSprite: {fileID: 0}
+  backgroundSprite: {fileID: 21300000, guid: 0cc680a868568754c9348b6e67fbd022, type: 3}
+  characterAnimTrigger: fromLeft
+  nextModel: {fileID: 11400000, guid: 57bc09799e029c64bb52317cf6321bcf, type: 2}
+  chapterTransitionModel: {fileID: 0}
+  effects: []

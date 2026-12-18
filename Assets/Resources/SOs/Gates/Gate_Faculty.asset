@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a3b9d2f4e6a8b0c1d2e3f405162, type: 3}
+  m_Name: Gate_Faculty
+  m_EditorClassIdentifier: Novel.Runtime::NovelConditionBranchModel
+  id: dd821206071ef114bbc182080c31975c
+  editorNodeColor: {r: 0.22, g: 0.22, b: 0.22, a: 1}
+  cases:
+  - conditions:
+    - variable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+      comparison: 0
+      value: 1
+    target: {fileID: 11400000, guid: 35bc8e6d475f5014e8ab86ef6af29e45, type: 2}
+  - conditions:
+    - variable: {fileID: 11400000, guid: 0c856ce8b514cc341aa5a42db8d97eba, type: 2}
+      comparison: 0
+      value: 2
+    target: {fileID: 11400000, guid: f2e2d5f8f74ad3f4aa234d8d6f2908d5, type: 2}
+  fallbackModel: {fileID: 11400000, guid: 2363bc03441936a4fb1276ee22398947, type: 2}

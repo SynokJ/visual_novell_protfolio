@@ -2369,7 +2369,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31d8d9037e563634785239ed0aa9cc7e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NovelController
-  startTransition: {fileID: 11400000, guid: 2363bc03441936a4fb1276ee22398947, type: 2}
+  startNode: {fileID: 11400000, guid: dd821206071ef114bbc182080c31975c, type: 2}
   nextButton: {fileID: 1281675693}
   firstChoiceButton: {fileID: 1655960330}
   secondChoiceButton: {fileID: 612668047}

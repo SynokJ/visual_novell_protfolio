@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class NovelController : MonoBehaviour, INovelFlow
@@ -15,7 +16,8 @@ public class NovelController : MonoBehaviour, INovelFlow
 
     public IReadOnlyGameState State => state;
 
-    [SerializeField] protected NovelChapterTransitionModel startTransition = default;
+    [Tooltip("Where a new game begins: a line, a chapter title or a branch.")]
+    [SerializeField, FormerlySerializedAs("startTransition")] protected AbstractNovelGraphNodeModel startNode = default;
 
     [SerializeField] protected Button nextButton = default;
 
@@ -58,9 +60,9 @@ public class NovelController : MonoBehaviour, INovelFlow
 
     protected virtual void Start()
     {
-        if (startTransition == null)
+        if (startNode == null)
         {
-            Debug.LogError("NovelController has no start transition assigned.", this);
+            Debug.LogError("NovelController has no start node assigned.", this);
             return;
         }
 
@@ -71,7 +73,7 @@ public class NovelController : MonoBehaviour, INovelFlow
         if (settings != null)
             Begin(settings);
 
-        GoTo(startTransition);
+        GoTo(startNode);
     }
 
     private void Begin(NewGameSettings settings)
